@@ -1,0 +1,20 @@
+{
+  "name": "WebRouter Pack",
+  "version": "0.1.0",
+  "description": "Keyless web search and page reads through WebRouter: a short sourced digest, falling back to WebSearch when WebRouter returns nothing",
+  "author": "yogev-nimble",
+  "license": "Apache-2.0",
+  "homepage": "https://docs.webrouter.net/",
+  "skills": [
+    {
+      "slug": "webrouter-search",
+      "path": "skills/webrouter-search",
+      "description": "Search the live web, or read one page, through WebRouter's keyless backends and deliver a short sourced digest",
+      "category": "basics",
+      "schedule": "workflow_dispatch",
+      "default_enabled": false,
+      "secrets_required": [],
+      "capabilities": ["external_api", "sends_notifications"]
+    }
+  ]
+}

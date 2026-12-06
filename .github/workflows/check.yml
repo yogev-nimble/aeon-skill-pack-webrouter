@@ -1,0 +1,36 @@
+name: check
+
+# Runs the skill's own commands on the runner image Aeon uses, with no keys.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  keyless:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Install WebRouter as the skill does
+        run: python3 -m pip install --quiet --disable-pip-version-check --user --break-system-packages "webrouter>=0.17"
+
+      - name: Version
+        run: python3 -m web_router.cli --version
+
+      - name: Search (keyless)
+        run: |
+          python3 -m web_router.cli search "aeon agent framework github actions" -n 5 --no-data-apis --timeout 60 \
+            | jq -re '"webrouter provider=\(.provider) cost_usd=\(.cost_usd) results=\(.results | length)", (.results[] | [(.title // ""), (.url // "")] | @tsv)'
+          python3 -m web_router.cli search "aeon agent framework github actions" -n 5 --no-data-apis --timeout 60 \
+            | jq -e '(.results | length) > 0 and .cost_usd == 0'
+
+      - name: Read one page (keyless)
+        run: |
+          python3 -m web_router.cli extract "https://github.com/aeonfun/aeon" --format markdown --timeout 60 \
+            | jq -e '"webrouter provider=\(.provider) cost_usd=\(.cost_usd) documents=\(.documents | length)", ((.documents[0].content // "") | length > 0)'
